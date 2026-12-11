@@ -5,7 +5,7 @@ import PendingPaymentLayer from './tickets/PendingPaymentLayer'
 
 // Bottom tab bar on the tab roots (/, /passengers, /schedule, /tickets) and Settings (/account), as on the live app.
 // Sub-pages (e.g. /passengers/new) hide it. Pages keep ~120px bottom padding so content clears the bar.
-const WITH_BAR = ['/', '/passengers', '/schedule', '/tickets', '/account']
+const WITH_BAR = ['/', '/passengers', '/schedule', '/schedule/tomorrow', '/tickets', '/account']
 
 export default function TabsLayout() {
   const { tickets } = useBooking()

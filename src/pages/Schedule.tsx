@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import chevronDown from '../assets/live/schedule/chevron-down-slate500.svg'
 import closeOrange from '../assets/live/schedule/close-orange.svg'
 import funnelOrange from '../assets/live/schedule/funnel-orange.svg'
@@ -7,8 +7,10 @@ import funnelSlate from '../assets/live/schedule/funnel-slate.svg'
 import rotateCw from '../assets/live/schedule/rotate-cw.svg'
 import DaySection from '../components/schedule/DaySection'
 import EmptyPage from '../components/schedule/EmptyPage'
+import { bookingClosed } from '../components/schedule/ScheduleRow'
 import PortSelectSheet from '../components/schedule/PortSelectSheet'
 import ScheduleFilterSheet from '../components/schedule/ScheduleFilterSheet'
+import BookingClosedSheet from '../components/schedule/BookingClosedSheet'
 import { PAGE_LOAD } from '../components/PageLoader'
 import { useBooking } from '../booking/BookingContext'
 import { freshPatch } from '../booking/flows'
@@ -34,7 +36,9 @@ export default function Schedule() {
     savedFilter = f
     setFilterState(f)
   }
-  const [selected, setSelected] = useState<DayKey>('today')
+  // Today = /schedule, Tomorrow = its own page /schedule/tomorrow (each shows only that day's sailings)
+  const { pathname } = useLocation()
+  const selected: DayKey = pathname.replace(/\/$/, '').endsWith('/tomorrow') ? 'tomorrow' : 'today'
   const [totals, setTotals] = useState<Partial<Record<DayKey, number>>>({})
   const onTotal = useCallback((key: DayKey, n: number) => setTotals((t) => (t[key] === n ? t : { ...t, [key]: n })), [])
 
@@ -54,13 +58,13 @@ export default function Schedule() {
   }
 
   const [sheet, setSheet] = useState<'port' | 'filter' | null>(null)
+  // tapped a "Booking closed" sailing → sheet with the reason
+  const [closedTrip, setClosedTrip] = useState<Departure | null>(null)
 
-  const groupRefs = useRef<Partial<Record<DayKey, HTMLDivElement | null>>>({})
   const selectDay = (key: DayKey) => {
-    setSelected(key)
-    requestAnimationFrame(() => {
-      setTimeout(() => groupRefs.current[key]?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
-    })
+    if (key === selected) return
+    navigate(key === 'tomorrow' ? '/schedule/tomorrow' : '/schedule', { replace: true })
+    scrollTo({ top: 0 })
   }
 
   // Tapping a sailing starts booking it: route + date filled in, and that sailing pre-selected on Select departure
@@ -71,12 +75,12 @@ export default function Schedule() {
     navigate('/book', { state: PAGE_LOAD })
   }
 
-  // "Next trip" pill: the first sailing today that hasn't left yet; shown while that row is off screen, tap to jump to it
+  // "Next trip" pill: the first sailing today that can still be booked (not departed, not booking closed); shown while that row is off screen, tap to jump to it
   const nextTrip = useMemo(
     () =>
       filterDepartures(departuresFor('today'), filter)
         .sort((a, b) => a.departure.getTime() - b.departure.getTime())
-        .find((d) => !d.cancelled && (d.actualDeparture ?? d.departure).getTime() > now),
+        .find((d) => !d.cancelled && (d.actualDeparture ?? d.departure).getTime() > now && !bookingClosed(d, now)),
     [filter, now],
   )
   const [nextEl, setNextEl] = useState<HTMLElement | null>(null)
@@ -96,10 +100,10 @@ export default function Schedule() {
       removeEventListener('resize', check)
     }
   }, [nextEl])
-  const showNext = nextEl && nextDir
+  const showNext = selected === 'today' && nextEl && nextDir
 
   const current = days.find((d) => d.key === selected) ?? days[0]
-  const allEmpty = Object.keys(totals).length >= days.length && Object.values(totals).every((n) => n === 0)
+  const allEmpty = totals[selected] === 0
   const extraFilters = Boolean(filter.vesselType || filter.operatorId)
   const anyFilter = extraFilters || Boolean(filter.origin)
 
@@ -216,25 +220,17 @@ export default function Schedule() {
       </div>
 
       <div className={allEmpty ? 'hidden' : 'mt-[8px] space-y-[8px] px-[20px]'}>
-        {days.map((d) => (
-          <div
-            key={d.key}
-            ref={(el) => {
-              groupRefs.current[d.key] = el
-            }}
-            className="scroll-mt-[198px]"
-          >
-            <DaySection
-              day={d}
-              filter={filter}
-              now={now}
-              onTotal={onTotal}
-              onBook={book}
-              nextId={d.key === 'today' ? nextTrip?.id : undefined}
-              nextRef={d.key === 'today' ? setNextEl : undefined}
-            />
-          </div>
-        ))}
+        <DaySection
+          key={current.key}
+          day={current}
+          filter={filter}
+          now={now}
+          onTotal={onTotal}
+          onBook={book}
+          onClosed={setClosedTrip}
+          nextId={current.key === 'today' ? nextTrip?.id : undefined}
+          nextRef={current.key === 'today' ? setNextEl : undefined}
+        />
       </div>
       {allEmpty && (
         <div className="flex min-h-[calc(var(--screen-vh)*60)] items-center justify-center">
@@ -242,14 +238,12 @@ export default function Schedule() {
             title="No departures match your filters"
             description="There are no scheduled departures to show right now. Check a different route or come back later."
             buttonText={anyFilter ? 'Clear filters' : undefined}
-            onButton={() => {
-              setFilter(emptyFilter)
-              setSelected('today')
-            }}
+            onButton={() => setFilter(emptyFilter)}
           />
         </div>
       )}
 
+      <BookingClosedSheet trip={closedTrip} onClose={() => setClosedTrip(null)} />
       <PortSelectSheet
         open={sheet === 'port'}
         selected={filter.origin}

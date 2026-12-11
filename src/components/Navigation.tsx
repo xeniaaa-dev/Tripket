@@ -30,7 +30,7 @@ export default function Navigation({ ticketCount }: { ticketCount: number }) {
       <div className="relative flex h-[60.937px] flex-[2] items-center rounded-full px-[5.985px] border border-white/90 bg-white/92 backdrop-blur-[20px] backdrop-saturate-150 shadow-[0_-6px_12px_2px_rgba(0,0,0,0.05),0_6px_12px_2px_rgba(0,0,0,0.05)]">
         <Tab icon={(t) => <Boat tone={t} />} label="Book" active={pathname === '/'} onClick={() => navigate('/', { state: { pageEnter: true, noLoader: true } })} />
         <Tab icon={(t) => <UserGroup tone={t} />} label="Passengers" active={pathname === '/passengers'} onClick={() => navigate('/passengers')} />
-        <Tab icon={(t) => <Appointment02 tone={t} />} label="Schedule" active={pathname === '/schedule'} onClick={() => navigate('/schedule')} />
+        <Tab icon={(t) => <Appointment02 tone={t} />} label="Schedule" active={pathname.startsWith('/schedule')} onClick={() => navigate('/schedule')} />
       </div>
       <button
         type="button"

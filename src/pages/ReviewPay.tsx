@@ -20,7 +20,7 @@ export default function ReviewPay() {
   const { passengers, vehicles, trip, subtotal, serviceFee, discount, voucher, total } = reviewData(booking)
   // Limited voucher all claimed by other users before this one paid (prototype switch) → drop it, back to the full price
   const [gone, setGone] = useState(false)
-  const [method, setMethod] = useState<PayMethod>('card')
+  const [method, setMethod] = useState<PayMethod | null>(null)
   const [paying, setPaying] = useState(false)
   // Prototype controls → Voucher states → "No longer available": apply SAVE200, make vouchers run out, open the payment sheet (tapping Pay fails)
   useEffect(() => {
@@ -47,7 +47,9 @@ export default function ReviewPay() {
   // prototype controls → Voucher animation: compare the two versions
   const barVersion = flags.voucherAnim === 'bar'
   // the Terms line now sits under the Mobile number (Contact details)
-  const footerNote = !emailOk ? <p className="mb-[8px] text-center text-[14px] leading-[20px] text-[#f97316]">Enter and confirm your email to continue</p> : undefined
+  // Pay waits for a payment method and a confirmed email; the note names what's still missing
+  const missing = !method ? (emailOk ? 'Select a payment method to continue' : 'Select a payment method and confirm your email') : !emailOk ? 'Enter and confirm your email to continue' : null
+  const footerNote = missing ? <p className="mb-[8px] text-center text-[14px] leading-[20px] text-[#f97316]">{missing}</p> : undefined
 
   return (
     <div className="flex min-h-dvh flex-col bg-white">
@@ -89,15 +91,15 @@ export default function ReviewPay() {
           saved={discount || SERVICE_FEE - serviceFee}
           onRemove={() => update({ voucher: undefined })}
           note={footerNote}
-          disabled={!emailOk}
+          disabled={!emailOk || !method}
           onPay={() => setPaying(true)}
         />
       ) : (
-        <StepFooter note={footerNote} disabled={!emailOk} onClick={() => setPaying(true)}>
+        <StepFooter note={footerNote} disabled={!emailOk || !method} onClick={() => setPaying(true)}>
           <span className="font-bold whitespace-pre">{`Pay ${pesoTotal(total)}  `}</span>
         </StepFooter>
       )}
-      <PaymentSheet open={paying} method={method} total={total} line={line} onPaid={() => submit(LINES[line].paidStatus)} onFailed={() => submit('failed')} onClose={() => submit('pending')}
+      <PaymentSheet open={paying} method={method ?? 'card'} total={total} line={line} onPaid={() => submit(LINES[line].paidStatus)} onFailed={() => submit('failed')} onClose={() => submit('pending')}
         limitedVoucher={!!voucher && VOUCHERS[voucher]?.limited}
         onVoucherGone={() => {
           update({ voucher: undefined })

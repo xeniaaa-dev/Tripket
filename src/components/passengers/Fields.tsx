@@ -369,7 +369,7 @@ export function UploadField({ label, prompt, value, onChange, error }: { label: 
   return (
     <div>
       <label className="block pb-[8px] text-[12px] leading-[16px] text-[#737373]">
-        {label} <span className="text-[#fb2c36]">*</span>
+        {label} <span className="text-[#ff383c]">*</span>
       </label>
       <div
         role="button"

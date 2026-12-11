@@ -10,9 +10,22 @@ function shortHours(h: number) {
   return [m >= 60 && `${Math.floor(m / 60)}h`, m % 60 && `${m % 60}m`].filter(Boolean).join(' ')
 }
 
-export default function ScheduleRow({ d, now, onBook, rowRef }: { d: Departure; now: number; onBook: (d: Departure) => void; rowRef?: (el: HTMLElement | null) => void }) {
+/** online booking closes this long before departure */
+export const BOOKING_CUTOFF_MS = 60 * 60e3
+
+/** not departed yet, but less than 1 hour to go: can't be booked anymore */
+export const bookingClosed = (d: Departure, now: number) => {
+  const leaves = (d.actualDeparture ?? d.departure).getTime()
+  return !d.cancelled && leaves > now && leaves - now < BOOKING_CUTOFF_MS
+}
+
+type Props = { d: Departure; now: number; onBook: (d: Departure) => void; onClosed: (d: Departure) => void; rowRef?: (el: HTMLElement | null) => void }
+
+export default function ScheduleRow({ d, now, onBook, onClosed, rowRef }: Props) {
   const departed = !d.cancelled && (d.actualDeparture ?? d.departure).getTime() <= now
   const delayed = !d.cancelled && d.actualDeparture !== null && d.actualDeparture > d.departure
+  // Booking closed (different from Departed): the boat hasn't left, but booking shuts 1 hour before; tap → the reason
+  const closed = bookingClosed(d, now)
   const off = d.cancelled || departed
   const [time, ampm] = formatTime(delayed ? d.actualDeparture! : d.departure).split(' ')
 
@@ -43,6 +56,19 @@ export default function ScheduleRow({ d, now, onBook, rowRef }: { d: Departure; 
           <span className="text-[12px] leading-[18px] font-semibold text-[#dc2626]">Cancelled</span>
         ) : departed ? (
           <span className="text-[12px] leading-[18px] text-[#6c6c70]">Departed</span>
+        ) : closed ? (
+          <>
+            <span className="flex items-center gap-[3px] text-[12px] leading-[18px] font-semibold whitespace-nowrap text-[#c2410c]">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <rect x="5" y="11" width="14" height="10" rx="2" />
+                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+              </svg>
+              Booking closed
+            </span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a1a1a1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-auto mb-[6px]" aria-hidden>
+              <path d="m9 6 6 6-6 6" />
+            </svg>
+          </>
         ) : (
           <>
             <span className="text-[16px] leading-[20px] font-bold text-[#1c1917]">₱{fareOf(d.operator.line)}</span>
@@ -57,6 +83,18 @@ export default function ScheduleRow({ d, now, onBook, rowRef }: { d: Departure; 
   )
 
   const cls = 'flex w-full items-start gap-[12px] px-[16px] py-[14px] text-left'
+  if (closed)
+    return (
+      <button
+        ref={rowRef}
+        type="button"
+        onClick={() => onClosed(d)}
+        aria-label={`Booking closed for ${d.operator.name}, ${formatTime(d.departure)}. Why?`}
+        className={`${cls} cursor-pointer bg-white transition-colors duration-100 hover:bg-[#fffaf5] active:bg-[#fff7ed]`}
+      >
+        {body}
+      </button>
+    )
   if (off)
     return (
       <div ref={rowRef} className={`${cls} bg-[#fafafa]`}>

@@ -4,7 +4,6 @@ import line10 from '../../assets/figma/step-review/line-10.svg'
 import philippines from '../../assets/figma/step-review/philippines.png'
 import infoNote from '../../assets/figma/confirmation/info-note.svg'
 import tick01 from '../../assets/figma/step-review/tick-01.svg'
-import visaMastercard from '../../assets/figma/step-review/visa-mastercard.svg'
 import type { PassengerDetail, VehicleDetail } from '../../booking/BookingContext'
 import { useAuth } from '../../auth/AuthContext'
 import { useProtoFlags, type ProtoFlags } from '../../proto/flags'
@@ -13,8 +12,9 @@ import type { ShippingLine } from '../../data/departures'
 import { POLICY } from '../../data/policy'
 import { IconRow, RowCard } from '../confirmation/IconRows'
 import BottomSheet from '../step-details/BottomSheet'
+import ScheduleSheet from '../schedule/ScheduleSheet'
 import { peso, pesoTotal, SERVICE_FEE, type Trip } from '../../data/step-review'
-import { CardIcon, MailIcon, RouteIcon, TickWhiteIcon, UserIcon, VanIcon } from './icons'
+import { CardIcon, MailIcon, RouteIcon, UserIcon, VanIcon } from './icons'
 
 /** Section title row: 16px icon + 13px medium label (Trip details / Payment method / Contact details) */
 function SectionTitle({ icon, children }: { icon: ReactNode; children: ReactNode }) {
@@ -25,6 +25,13 @@ function SectionTitle({ icon, children }: { icon: ReactNode; children: ReactNode
     </div>
   )
 }
+
+/** red asterisk for a required field */
+const Req = () => (
+  <span aria-hidden className="text-[#ff383c]">
+    {' '}*
+  </span>
+)
 
 /** List header: "Passengers (3)" / "Vehicles (1)" in #8e8e93 */
 function ListTitle({ icon, children }: { icon: ReactNode; children: ReactNode }) {
@@ -171,67 +178,97 @@ export function PriceRows({ subtotal, serviceFee, total, discount = 0, voucher, 
 export type PayMethod = 'card' | 'gcash' | 'maya' | 'qrph'
 export const PAY_LABEL: Record<PayMethod, string> = { card: 'Credit / Debit Card', gcash: 'GCash', maya: 'Maya', qrph: 'QR Ph' }
 
-// Brand marks are simple coloured monograms (official logos aren't in the Figma file).
-function Mark({ method }: { method: PayMethod }) {
-  if (method === 'card') return <img alt="" src={visaMastercard} className="size-[23.994px]" />
+// Payment method (user's reference): one "Select Payment Method" card that opens a picker sheet
+// (Credit / Debit Card, GCash, Maya, QR Ph); once picked, the card shows that method with an orange border.
+
+/** Brand marks: Mastercard-style circles for cards, coloured monograms for the wallets (no official logos in the files) */
+function Mark({ method, size = 40 }: { method: PayMethod; size?: number }) {
+  if (method === 'card')
+    return (
+      <svg width={size} height={size * 0.62} viewBox="0 0 40 25" aria-hidden className="shrink-0">
+        <circle cx="12.5" cy="12.5" r="12.5" fill="#dc3b2f" />
+        <circle cx="27.5" cy="12.5" r="12.5" fill="#eba03e" fillOpacity="0.92" />
+      </svg>
+    )
   const m = {
     gcash: { bg: '#007cff', fg: '#fff', t: 'G' },
     maya: { bg: '#0b0b0b', fg: '#2ee98a', t: 'm' },
     qrph: { bg: '#1f3a8a', fg: '#fff', t: 'QR' },
   }[method]
   return (
-    <span className="flex size-[23.994px] items-center justify-center rounded-[6px] text-[12px] leading-none font-extrabold" style={{ background: m.bg, color: m.fg }}>
+    <span className="flex shrink-0 items-center justify-center rounded-[8px] text-[14px] leading-none font-extrabold" style={{ width: size * 0.7, height: size * 0.7, marginInline: size * 0.15, background: m.bg, color: m.fg }}>
       {m.t}
     </span>
   )
 }
 
-const METHODS: { id: PayMethod; sub: string; tint: string }[] = [
-  { id: 'card', sub: 'Visa, Mastercard, JCB', tint: 'rgba(99,102,241,0.06)' },
-  { id: 'gcash', sub: 'Pay with your GCash wallet', tint: 'rgba(0,124,255,0.08)' },
-  { id: 'maya', sub: 'Pay with your Maya wallet', tint: 'rgba(46,233,138,0.12)' },
-  { id: 'qrph', sub: 'Scan with any banking or e-wallet app', tint: 'rgba(31,58,138,0.08)' },
-]
+const METHODS: PayMethod[] = ['card', 'gcash', 'maya', 'qrph']
 
-// Figma: Payment method (node 12348:1055) — the Figma card option plus GCash, Maya and QR Ph; one selected at a time
-export function PaymentMethod({ method, onChange }: { method: PayMethod; onChange: (m: PayMethod) => void }) {
+const Chevron = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0">
+    <path d="m9 6 6 6-6 6" />
+  </svg>
+)
+
+export function PaymentMethod({ method, onChange }: { method: PayMethod | null; onChange: (m: PayMethod) => void }) {
+  const [open, setOpen] = useState(false)
   return (
     <section className="flex flex-col gap-[12px]">
-      <SectionTitle icon={<CardIcon />}>Payment method</SectionTitle>
-      <div role="radiogroup" aria-label="Payment method" className="flex flex-col gap-[8px]">
-        {METHODS.map(({ id, sub, tint }) => {
-          const selected = method === id
-          return (
+      <SectionTitle icon={<CardIcon />}>
+        Payment Method<Req />
+      </SectionTitle>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className={`flex w-full items-center gap-[12px] rounded-[20px] border bg-white p-[12px] text-left transition-[border-color,transform] duration-150 active:scale-[0.99] ${method ? 'border-[#f97316]' : 'border-[#ececf0]'}`}
+      >
+        {method ? (
+          <Mark method={method} />
+        ) : (
+          <span className="flex size-[36px] shrink-0 items-center justify-center rounded-[12px] bg-[#fef1e8] text-[#f97316]">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <path d="M3 10h18" />
+            </svg>
+          </span>
+        )}
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-[15px] leading-[22px] font-semibold text-[#3f3f46]">{method ? PAY_LABEL[method] : 'Select Payment Method'}</span>
+          <span className="truncate text-[12px] leading-[18px] text-text-secondary">{method ? `Pay via ${PAY_LABEL[method]}` : 'GCash, Maya, QR Ph, Credit / Debit Card'}</span>
+        </span>
+        <Chevron />
+      </button>
+
+      <ScheduleSheet open={open} onClose={() => setOpen(false)} label="Payment Method">
+        <h2 className="pr-[48px] pb-[16px] text-[20px] leading-[28px] font-bold text-[#1e293b]">Payment Method</h2>
+        <div className="-mx-[24px] h-px bg-[#f1f5f9]" />
+        <div role="radiogroup" aria-label="Payment Method" className="mt-[20px] flex flex-col gap-[10px]">
+          {METHODS.map((id) => (
             <button
               key={id}
               type="button"
               role="radio"
-              aria-checked={selected}
-              onClick={() => onChange(id)}
-              className={`flex min-h-[72px] w-full flex-col justify-center rounded-[20px] border-[1.117px] p-[12px] text-left transition-colors duration-150 ${selected ? 'border-[#f97316] bg-[rgba(254,241,232,0.1)]' : 'border-border-default bg-white'}`}
+              aria-checked={method === id}
+              onClick={() => {
+                onChange(id)
+                setOpen(false)
+              }}
+              className={`flex h-[64px] w-full items-center gap-[14px] rounded-[16px] border px-[14px] text-left transition-colors duration-150 active:bg-[#fafafa] ${method === id ? 'border-[#f97316]' : 'border-[#f1f5f9]'}`}
             >
-              <div className="flex h-[39.996px] w-full items-center gap-[11.988px]">
-                <span className="flex size-[35.983px] shrink-0 items-center justify-center rounded-16" style={{ background: tint }}>
-                  <Mark method={id} />
-                </span>
-                <span className="flex min-w-px flex-1 flex-col gap-[0.995px]">
-                  <span className="text-[14px] leading-[21px] font-semibold whitespace-nowrap text-text-primary">{PAY_LABEL[id]}</span>
-                  <span className="truncate text-[12px] leading-[18px] text-text-secondary">{sub}</span>
-                </span>
-                <span className="flex h-[31.986px] w-[53.974px] shrink-0 items-center justify-end">
-                  {selected ? (
-                    <span className="flex size-[19.998px] items-center justify-center rounded-full bg-[#f97316]">
-                      <TickWhiteIcon />
-                    </span>
-                  ) : (
-                    <span className="size-[19.998px] rounded-full border-[1.117px] border-border-default" />
-                  )}
-                </span>
-              </div>
+              <Mark method={id} />
+              <span className="flex-1 text-[15px] leading-[22px] font-bold text-[#1e293b]">{PAY_LABEL[id]}</span>
+              <Chevron />
             </button>
-          )
-        })}
-      </div>
+          ))}
+        </div>
+        <p className="mt-[14px] mb-[8px] flex items-center gap-[8px] text-[14px] leading-[20px] text-[#71717a]">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+          All transactions are encrypted and secured
+        </p>
+      </ScheduleSheet>
     </section>
   )
 }
@@ -265,12 +302,13 @@ function ContactDetailsForm({ pinned, onConfirmed }: { pinned: ProtoFlags['email
           <MailIcon />
         </span>
         <p className="text-[13px] leading-[19.5px] font-medium whitespace-nowrap text-text-secondary">Contact details</p>
-        <span className="ml-[6.5px] flex h-[18.969px] items-center rounded-full bg-[rgba(249,115,22,0.1)] px-[7.99px] text-[10px] leading-[15px] font-semibold text-[#f97316]">Required</span>
       </div>
 
       <div className="flex flex-col gap-[16px] rounded-[20px] border-[0.5px] border-border-default bg-white p-[16px]">
         <div className="flex flex-col gap-[4px]">
-          <h3 className="text-[16px] leading-[24px] font-bold text-text-primary">Email address</h3>
+          <h3 className="text-[16px] leading-[24px] font-bold text-text-primary">
+            Email address<Req />
+          </h3>
           <p className="text-[13px] leading-[20px] text-[#5e5d5f]">Your boarding pass will be sent here. Type it twice so we know it’s right.</p>
         </div>
         <input
@@ -318,7 +356,7 @@ function ContactDetailsForm({ pinned, onConfirmed }: { pinned: ProtoFlags['email
         <div className="flex w-full flex-col gap-[4px]">
           <div className="flex h-[25.984px] items-center">
             <label htmlFor="review-mobile" className="text-[15px] leading-[22.5px] font-semibold text-text-primary">
-              Mobile number
+              Mobile number<Req />
             </label>
           </div>
           <p className="text-[12px] leading-[19.5px] text-text-secondary">Required by the shipping line for check-in verification. We won't use this for marketing.</p>

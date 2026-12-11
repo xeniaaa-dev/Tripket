@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { departuresFor, filterDepartures, LOAD_MS, type DayKey, type DayOption, type Departure, type ScheduleFilter } from '../../data/schedule'
 import EmptyPage from './EmptyPage'
 import { Spinner, TicketSkeletonList } from './Loading'
-import ScheduleRow from './ScheduleRow'
+import ScheduleRow, { bookingClosed } from './ScheduleRow'
 
 type Props = {
   day: DayOption
@@ -10,6 +10,7 @@ type Props = {
   now: number
   onTotal: (key: DayKey, total: number) => void
   onBook: (d: Departure) => void
+  onClosed: (d: Departure) => void
   /** the next sailing today (gets nextRef, for the "Next trip" pill) */
   nextId?: string
   nextRef?: (el: HTMLElement | null) => void
@@ -17,9 +18,14 @@ type Props = {
 
 // One day of sailings ("Jul 24  Today"), as one bordered list with a row per sailing (user's reference design).
 // Each day still "fetches" (skeleton for LOAD_MS) on a new filter.
-export default function DaySection({ day, filter, now, onTotal, onBook, nextId, nextRef }: Props) {
+export default function DaySection({ day, filter, now, onTotal, onBook, onClosed, nextId, nextRef }: Props) {
   const filterKey = `${filter.origin?.id}-${filter.vesselType}-${filter.operatorId}`
-  const all = useMemo(() => filterDepartures(departuresFor(day.key), filter).sort((a, b) => a.departure.getTime() - b.departure.getTime()), [day.key, filter])
+  // prototype: only 1 "Booking closed" example (the first one); the other sailings inside the 1-hour cutoff are left out so the list stays short
+  const all = useMemo(() => {
+    const list = filterDepartures(departuresFor(day.key), filter).sort((a, b) => a.departure.getTime() - b.departure.getTime())
+    const example = list.find((d) => bookingClosed(d, now))
+    return list.filter((d) => d === example || !bookingClosed(d, now))
+  }, [day.key, filter, now])
 
   const [loadedKey, setLoadedKey] = useState<string | null>(null)
   const loading = loadedKey !== filterKey
@@ -46,7 +52,7 @@ export default function DaySection({ day, filter, now, onTotal, onBook, nextId, 
         {!loading && all.length > 0 && (
           <div className="divide-y divide-[#f2f2f7] overflow-hidden rounded-[16px] border border-[#e5e5ea] bg-white">
             {all.map((d) => (
-              <ScheduleRow key={d.id} d={d} now={now} onBook={onBook} rowRef={d.id === nextId ? nextRef : undefined} />
+              <ScheduleRow key={d.id} d={d} now={now} onBook={onBook} onClosed={onClosed} rowRef={d.id === nextId ? nextRef : undefined} />
             ))}
           </div>
         )}
