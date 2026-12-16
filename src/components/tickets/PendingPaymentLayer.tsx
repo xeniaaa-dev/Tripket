@@ -34,7 +34,7 @@ export default function PendingPaymentLayer() {
   return (
     <>
       {pending && (
-        <div className="fixed bottom-[82px] left-1/2 z-30 w-[min(calc(100vw-32px),480px)] -translate-x-1/2">
+        <div className="fixed bottom-[82px] left-1/2 z-30 w-[min(calc(100vw-32px),480px)] tablet:w-[calc(100%-32px)] -translate-x-1/2">
           <button
             type="button"
             onClick={() => continuePayment(toView(pending))}

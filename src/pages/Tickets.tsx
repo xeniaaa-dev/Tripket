@@ -125,7 +125,7 @@ function TicketList() {
   const groupLabel = GROUPS.find((g) => g.id === group)!.label.toLowerCase()
 
   return (
-    <div className="relative mx-auto min-h-dvh max-w-lg bg-white px-4 pt-6 pb-[120px] select-none">
+    <div className="relative mx-auto min-h-dvh max-w-lg tablet:max-w-none bg-white px-4 pt-6 pb-[120px] select-none">
       <header className="relative flex items-center gap-2 pb-3">
         <div>
           <h2 className="text-[32px] leading-[1.15] font-bold tracking-[-0.8px] text-[#1c1917]">My Tickets</h2>

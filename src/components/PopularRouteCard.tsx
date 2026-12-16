@@ -44,7 +44,7 @@ export default function PopularRouteCard({ route, onSelect }: { route: PopularRo
     <button
       type="button"
       onClick={onSelect}
-      className="group relative aspect-[2/3] w-[45%] shrink-0 cursor-pointer snap-center overflow-hidden rounded-3xl text-left shadow-sm"
+      className="group relative aspect-[2/3] w-[45%] tablet:w-[35%] shrink-0 cursor-pointer snap-center overflow-hidden rounded-3xl text-left shadow-sm"
     >
       <img alt={route.name} src={route.image} className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-110" />
       <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />

@@ -17,7 +17,7 @@ function SheetFrame({ label, onClose, dismissable, className, children }: { labe
     <div className="fixed inset-0 z-50">
       <div aria-hidden onClick={dismissable ? onClose : undefined} className="absolute inset-0 bg-black/50" style={motion.backdrop} />
       <div className="pointer-events-none absolute inset-0 flex items-end justify-center">
-        <section role="dialog" aria-modal="true" aria-label={label} className={`pointer-events-auto relative flex w-full max-w-[512px] flex-col rounded-t-[16px] bg-white ${SHADOW} ${className}`} style={motion.panel}>
+        <section role="dialog" aria-modal="true" aria-label={label} className={`pointer-events-auto relative flex w-full max-w-[512px] tablet:max-w-none flex-col rounded-t-[16px] bg-white ${SHADOW} ${className}`} style={motion.panel}>
           <div className="flex justify-center pb-[8px]">
             <div className="h-[4px] w-[36px] rounded-[2px] bg-[#e4e4e7]" />
           </div>

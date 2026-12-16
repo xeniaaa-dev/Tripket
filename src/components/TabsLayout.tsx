@@ -16,7 +16,7 @@ export default function TabsLayout() {
       {WITH_BAR.includes(pathname.replace(/\/$/, '') || '/') && (
         <>
           <PendingPaymentLayer />
-          <div className="fixed bottom-[8px] left-1/2 z-30 w-full max-w-[512px] -translate-x-1/2">
+          <div className="fixed bottom-[8px] left-1/2 z-30 w-full max-w-[512px] -translate-x-1/2 tablet:max-w-none">
             <Navigation ticketCount={tickets.length} />
           </div>
         </>

@@ -108,7 +108,7 @@ export default function Schedule() {
   const anyFilter = extraFilters || Boolean(filter.origin)
 
   return (
-    <div className="relative mx-auto min-h-dvh max-w-[512px] bg-white pt-[12px] pb-[128px] select-none">
+    <div className="relative mx-auto min-h-dvh max-w-[512px] tablet:max-w-none bg-white pt-[12px] pb-[128px] select-none">
       <header className="relative mt-[8px] flex items-center gap-[8px] px-[20px] pb-[8px]">
         <div>
           <h2 className="text-[30px] leading-[36px] font-bold tracking-[-0.75px] text-[#1c1917]">Schedule</h2>

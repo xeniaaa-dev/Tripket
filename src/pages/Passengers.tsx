@@ -94,7 +94,7 @@ export default function Passengers() {
   const vehicleForm = sheet?.kind === 'vehicle-form' ? sheet : null
 
   return (
-    <div className="relative mx-auto min-h-dvh max-w-lg bg-white px-[24px] pt-[16px] pb-[120px] select-none">
+    <div className="relative mx-auto min-h-dvh max-w-lg tablet:max-w-none bg-white px-[24px] pt-[16px] pb-[120px] select-none">
       <h1 className="sr-only">Saved Passengers and Vehicles Profiles</h1>
       <header className="relative mt-[8px] flex items-center gap-[8px] pb-[8px]">
         <div>

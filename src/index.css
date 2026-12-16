@@ -5,6 +5,10 @@
   Names mirror the Figma variables: text/primary → --color-text-primary, etc.
   Values marked "unnamed" are raw values used in the frames without a Figma variable.
 */
+/* iPad: same phone layout, just stretched to the full screen width. Only on a touch screen 744px+ wide
+   (a real iPad, or an iPad picked in the browser's Inspect device toolbar); a desktop window keeps the 512px column. */
+@custom-variant tablet (@media (min-width: 46.5rem) and (pointer: coarse));
+
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-script: "Leckerli One", cursive;

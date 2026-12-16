@@ -20,7 +20,7 @@ function Panel({ onClose, label, fullHeight, children }: { onClose: () => void; 
           role="dialog"
           aria-modal="true"
           aria-label={label}
-          className={`pointer-events-auto relative flex w-full max-w-[512px] flex-col rounded-t-[16px] bg-white p-[24px] shadow-[0_2px_8px_#0000000f,0_-6px_12px_#00000008,0_14px_28px_#00000014] motion-reduce:transition-none ${
+          className={`pointer-events-auto relative flex w-full max-w-[512px] tablet:max-w-none flex-col rounded-t-[16px] bg-white p-[24px] shadow-[0_2px_8px_#0000000f,0_-6px_12px_#00000008,0_14px_28px_#00000014] motion-reduce:transition-none ${
             fullHeight ? 'h-[calc(var(--screen-vh)*95)]' : 'max-h-[calc(var(--screen-vh)*95)]'
           }`}
           style={motion.panel}

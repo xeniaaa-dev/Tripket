@@ -192,7 +192,7 @@ export function UndoToast({ message, onUndo }: { message: string; onUndo: () => 
   return (
     <div
       role="status"
-      className="fixed bottom-[101px] left-1/2 z-30 w-[calc(min(100%,512px)-32px)] -translate-x-1/2 flex h-[50px] items-center justify-between overflow-clip rounded-12 border border-border-default bg-[rgba(255,255,255,0.6)] p-[16px] text-[16px] leading-none tracking-[-0.96px] whitespace-nowrap shadow-nav backdrop-blur-[5px]"
+      className="fixed bottom-[101px] left-1/2 z-30 w-[calc(min(100%,512px)-32px)] tablet:w-[calc(100%-32px)] -translate-x-1/2 flex h-[50px] items-center justify-between overflow-clip rounded-12 border border-border-default bg-[rgba(255,255,255,0.6)] p-[16px] text-[16px] leading-none tracking-[-0.96px] whitespace-nowrap shadow-nav backdrop-blur-[5px]"
     >
       <span className="text-text-primary">{message}</span>
       <button type="button" onClick={onUndo} className="font-semibold text-primary-default">

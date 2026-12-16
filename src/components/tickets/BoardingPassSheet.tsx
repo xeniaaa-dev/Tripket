@@ -41,7 +41,7 @@ export default function BoardingPassSheet({ ticket, onClose }: { ticket: TicketV
           role="dialog"
           aria-modal="true"
           aria-label="Sheet dialog"
-          className="pointer-events-auto relative mx-auto flex max-h-[calc(var(--screen-vh)*95)] w-full max-w-[512px] flex-col rounded-t-3xl bg-white p-4"
+          className="pointer-events-auto relative mx-auto flex max-h-[calc(var(--screen-vh)*95)] w-full max-w-[512px] tablet:max-w-none flex-col rounded-t-3xl bg-white p-4"
           style={motion.panel}
         >
           {saving && (

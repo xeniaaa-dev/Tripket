@@ -22,7 +22,7 @@ export default function BottomSheet({
       <div
         role="dialog"
         aria-label={title}
-        className="absolute inset-x-0 bottom-0 mx-auto flex max-w-[512px] flex-col rounded-t-[24px] bg-white drop-shadow-[0_-4px_12px_rgba(0,0,0,0.08)]"
+        className="absolute inset-x-0 bottom-0 mx-auto flex max-w-[512px] tablet:max-w-none flex-col rounded-t-[24px] bg-white drop-shadow-[0_-4px_12px_rgba(0,0,0,0.08)]"
         style={{ maxHeight, ...motion.panel }}
       >
         <div className="flex h-[13.995px] shrink-0 justify-center pt-[9.999px]">
@@ -46,7 +46,7 @@ export function UnsavedChangesSheet({ what, onContinue, onDiscard }: { what: str
   return (
     <div className="fixed inset-0 z-50">
       <button type="button" aria-label="Continue editing" onClick={onContinue} style={motion.backdrop} className="absolute inset-0 cursor-default bg-[rgba(0,0,0,0.3)]" />
-      <div role="alertdialog" aria-label="Unsaved changes" style={motion.panel} className="absolute inset-x-0 bottom-0 mx-auto flex max-w-[512px] flex-col items-center overflow-clip rounded-t-[24px] bg-white px-[16px] pt-[14px] pb-[33px]">
+      <div role="alertdialog" aria-label="Unsaved changes" style={motion.panel} className="absolute inset-x-0 bottom-0 mx-auto flex max-w-[512px] tablet:max-w-none flex-col items-center overflow-clip rounded-t-[24px] bg-white px-[16px] pt-[14px] pb-[33px]">
         <span className="h-[4px] w-[36px] rounded-[2px] bg-border-default" />
         <p className="mt-[18px] w-full text-center text-[17px] font-bold text-text-primary">Unsaved changes</p>
         <p className="mt-[9px] w-full text-center text-[13.5px] leading-[1.45] font-medium text-text-muted">

@@ -63,8 +63,8 @@ export default function Home() {
   return (
     <div className="relative min-h-dvh overflow-x-clip pb-24">
       {/* hero photo, fading into white */}
-      <div className="pointer-events-none absolute top-0 right-0 left-0 z-0 h-[450px] overflow-hidden">
-        <img alt="" src={heroHome} className="h-full w-full object-cover object-top" />
+      <div className="pointer-events-none absolute top-0 right-0 left-0 z-0 h-[450px] overflow-hidden tablet:h-[620px]">
+        <img alt="" src={heroHome} className="h-full w-full object-cover object-top tablet:object-[center_42%]" />
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-white" />
       </div>
 

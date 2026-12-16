@@ -21,7 +21,7 @@ function Footer() {
 function Guest({ onContact }: { onContact: () => void }) {
   const navigate = useNavigate()
   return (
-    <div className="relative mx-auto min-h-dvh max-w-lg bg-white pb-[112px] select-none">
+    <div className="relative mx-auto min-h-dvh max-w-lg tablet:max-w-none bg-white pb-[112px] select-none">
       <div className="flex flex-col gap-[24px] p-[24px]">
         <header className="mt-[8px] flex items-center gap-[8px] pb-[8px]">
           <button type="button" aria-label="Back" onClick={back(navigate)} className="flex size-[40px] items-center justify-center rounded-full border border-[#f1f5f9] bg-white text-[#334155] transition-all">
@@ -81,7 +81,7 @@ function SignedIn({ onContact }: { onContact: () => void }) {
   const [confirmOut, setConfirmOut] = useState(false)
   const card = 'overflow-hidden rounded-16 border-[0.5px] border-border-default bg-white'
   return (
-    <div className="relative mx-auto min-h-dvh max-w-lg bg-white pb-[120px] select-none">
+    <div className="relative mx-auto min-h-dvh max-w-lg tablet:max-w-none bg-white pb-[120px] select-none">
       <header className="flex items-center gap-[6px] border-b-[0.5px] border-border-default bg-white/80 px-[20px] pt-[56px] pb-[12px]">
         <button type="button" aria-label="Back" onClick={back(navigate)} className="flex size-[44px] items-center justify-center rounded-full border border-border-default bg-white text-text-primary">
           <ChevronLeft />

@@ -67,7 +67,7 @@ function DrawerPanel({ onClose, label, children }: { onClose: () => void; label:
           role="dialog"
           aria-modal="true"
           aria-label={label}
-          className="pointer-events-auto relative flex max-h-[calc(var(--screen-vh)*95)] w-full max-w-[512px] flex-col rounded-t-[16px] bg-white p-[24px] motion-reduce:transition-none"
+          className="pointer-events-auto relative flex max-h-[calc(var(--screen-vh)*95)] w-full max-w-[512px] tablet:max-w-none flex-col rounded-t-[16px] bg-white p-[24px] motion-reduce:transition-none"
           style={motion.panel}
         >
           {children}
